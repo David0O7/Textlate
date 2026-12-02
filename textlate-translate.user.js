@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Textlate — перевод выделенного текста на месте
 // @namespace    https://github.com/David0O7/Textlate
-// @version      0.8.1
+// @version      0.8.2
 // @description  Выделяешь текст — появляется значок перевода, жмёшь — выделенный текст заменяется переводом прямо на странице.
 // @author       David007
 // @homepageURL  https://github.com/David0O7/Textlate
@@ -105,10 +105,9 @@
     const LATIN_RE = /[A-Za-z]/g;
 
     let current = null; // { range, text, images, input }
-    let icon = null;        // контейнер панели (перевод + озвучка + настройки)
+    let icon = null;        // контейнер двойной кнопки (перевод + озвучка)
     let iconTranslate = null;
     let iconSpeak = null;
-    let iconSettings = null;
     let busy = false;
 
     // ---------- Вспомогательные ----------
@@ -201,16 +200,10 @@
         });
         iconTranslate = makeIconBtn(CONFIG.iconText, 'Перевести выделенное', false);
         iconSpeak = makeIconBtn('🔊', 'Озвучить выделенное', true);
-        iconSettings = makeIconBtn('⚙️', 'Настройки Textlate', true);
         iconTranslate.addEventListener('click', onIconClick);
         iconSpeak.addEventListener('click', onSpeakClick);
-        iconSettings.addEventListener('click', () => {
-            hideIcon();
-            openSettings();
-        });
         icon.appendChild(iconTranslate);
         icon.appendChild(iconSpeak);
-        icon.appendChild(iconSettings);
         document.documentElement.appendChild(icon);
         return icon;
     }
