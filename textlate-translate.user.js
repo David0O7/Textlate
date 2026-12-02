@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Textlate — перевод выделенного текста на месте
 // @namespace    https://github.com/David0O7/Textlate
-// @version      0.8.0
+// @version      0.8.1
 // @description  Выделяешь текст — появляется значок перевода, жмёшь — выделенный текст заменяется переводом прямо на странице.
 // @author       David007
 // @homepageURL  https://github.com/David0O7/Textlate
@@ -248,23 +248,31 @@
 
     // ---------- События выделения ----------
 
-    document.addEventListener('mouseup', (e) => {
+    let selTimer = null;
+    function refreshSelection() {
+        current = getSelectionInfo();
+        current ? positionIcon() : hideIcon();
+    }
+
+    window.addEventListener('mouseup', (e) => {
         if (icon && icon.contains(e.target)) return;
-        setTimeout(() => {
-            current = getSelectionInfo();
-            current ? positionIcon() : hideIcon();
-        }, 10);
+        clearTimeout(selTimer);
+        setTimeout(refreshSelection, 10);
     }, true);
+
+    document.addEventListener('selectionchange', () => {
+        clearTimeout(selTimer);
+        selTimer = setTimeout(refreshSelection, 200);
+    });
 
     document.addEventListener('keyup', (e) => {
         // выделение с клавиатуры (Shift+стрелки, Ctrl+A)
         if (e.shiftKey || e.key === 'a' || e.key === 'A' || e.key === 'ф' || e.key === 'Ф') {
-            current = getSelectionInfo();
-            current ? positionIcon() : hideIcon();
+            refreshSelection();
         }
     });
 
-    document.addEventListener('mousedown', (e) => {
+    window.addEventListener('mousedown', (e) => {
         // клик мимо значка — прячем (сам значок защищён mousedown+preventDefault)
         if (icon && !icon.contains(e.target)) hideIcon();
     }, true);
